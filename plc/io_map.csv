@@ -1,0 +1,13 @@
+terminal,name,type,direction,description
+I1,aiTower,DINT,IN,Tower level transmitter: 0-10 V reads as 0-65535
+I2,diSourceOk,BOOL,IN,Source tank float: TRUE = enough water for the pumps
+I3,diHighHighOk,BOOL,IN,Tower high-high float: TRUE = below the high-high mark
+I4,diEstopOk,BOOL,IN,Emergency stop second contact: TRUE = not pressed
+I5,diFlow1,BOOL,IN,Pump 1 flow switch: TRUE = water moving
+I6,diFlow2,BOOL,IN,Pump 2 flow switch: TRUE = water moving
+I7,diTrayDry,BOOL,IN,Drip tray float: TRUE = tray dry
+I8,diReset,BOOL,IN,Reset pushbutton: TRUE = pressed
+Q1,doPump1,BOOL,OUT,Pump 1 relay
+Q2,doPump2,BOOL,OUT,Pump 2 relay
+Q3,doValve,BOOL,OUT,Demand valve relay
+Q4,doAlarm,BOOL,OUT,Alarm lamp relay

@@ -1,0 +1,69 @@
+{
+ "scenarios": 1000,
+ "first_seed": 10000,
+ "simulated_hours": 166.7,
+ "scans": 6000000,
+ "faults_injected": {
+  "ESTOP": 242,
+  "LEAK": 208,
+  "PUMP1_FAIL": 238,
+  "PUMP2_FAIL": 199,
+  "SENSOR_FAIL": 211,
+  "SENSOR_STUCK": 224,
+  "SOURCE_EMPTY": 174
+ },
+ "scenarios_with_a_broken_rule": 0,
+ "rules": {
+  "pump 1 on without flow": {
+   "requirement": "R04",
+   "limit_s": 8.2,
+   "longest_seen_s": 8.0
+  },
+  "pump 2 on without flow": {
+   "requirement": "R04",
+   "limit_s": 8.2,
+   "longest_seen_s": 8.0
+  },
+  "pump on with source low": {
+   "requirement": "R05",
+   "limit_s": 1.2,
+   "longest_seen_s": 0.9
+  },
+  "anything on with tray wet": {
+   "requirement": "R07",
+   "limit_s": 0.7,
+   "longest_seen_s": 0.4
+  },
+  "anything on after emergency stop": {
+   "requirement": "R08",
+   "limit_s": 0.1,
+   "longest_seen_s": 0.0
+  },
+  "restart before the reset button": {
+   "requirement": "R09",
+   "limit_s": 0.0,
+   "longest_seen_s": 0.0
+  },
+  "tower at the overflow": {
+   "requirement": "R06",
+   "limit_s": 0.0,
+   "longest_seen_s": 0.0
+  },
+  "broken sensor wire without alarm": {
+   "requirement": "R10",
+   "limit_s": 1.2,
+   "longest_seen_s": 0.9
+  },
+  "frozen sensor without alarm": {
+   "requirement": "R11",
+   "limit_s": 31.0,
+   "longest_seen_s": 27.6
+  },
+  "tower below 5 % without alarm": {
+   "requirement": "R12",
+   "limit_s": 0.0,
+   "longest_seen_s": 0.0
+  }
+ },
+ "failures": []
+}

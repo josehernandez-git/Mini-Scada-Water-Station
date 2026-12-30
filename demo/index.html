@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini SCADA water station: live demo</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;background:Canvas;color:CanvasText}
+header{padding:10px 20px;border-bottom:1px solid #8886}p{margin:0;max-width:100ch}
+#wait{padding:40px 20px}iframe{border:0;flex:1;width:100%}[hidden]{display:none!important}
+</style>
+<!-- Python for the browser. This page runs the same Python and PLC files as the desktop version. -->
+<script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+</head>
+<body>
+<header><p><strong>Try it:</strong> the pumps are in Auto and the demand valve is open. Freeze the level sensor or stop a pump, and watch how the control program reacts.</p></header>
+<p id="wait" role="status">Starting Python in your browser. This can take up to a minute the first time.</p>
+<iframe id="screen" title="Operator screen" hidden></iframe>
+<script>
+const FILES=["water_station/plant.py","water_station/st_runtime.py","water_station/modbus.py","water_station/station.py","water_station/hmi.py","plc/water_station.st","plc/tags.csv","plc/io_map.csv","demo/browser.py"];
+const wait=document.getElementById("wait");
+(async()=>{
+ try{
+  const py=await loadPyodide();
+  for(const f of FILES){
+   const r=await fetch("../"+f);if(!r.ok)throw new Error("could not load "+f);
+   py.FS.mkdirTree("/app/"+f.split("/").slice(0,-1).join("/"));py.FS.writeFile("/app/"+f,await r.text());
+  }
+  py.FS.writeFile("/app/water_station/__init__.py","");   // not fetched: GitHub Pages can hide files that start with _
+  const demo=py.runPython("import sys; sys.path[:0]=['/app','/app/demo']; import browser; browser");
+  window.demoFetch=async(path,options)=>{const text=demo.request(path,options?options.body:"");return{json:async()=>JSON.parse(text)}};
+  setInterval(()=>demo.advance(),500);
+  const frame=document.getElementById("screen");frame.src="../water_station/hmi.html";frame.hidden=false;wait.hidden=true;
+ }catch(e){wait.textContent="The demo could not start: "+e.message+". Reload the page, or run the project on a computer as the README describes."}
+})();
+</script>
+</body>
+</html>

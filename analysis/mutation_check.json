@@ -1,0 +1,87 @@
+[
+ {
+  "broken": "Emergency stop ignored",
+  "noticed": true,
+  "first_failing_test": "test_estop_needs_button_at_station"
+ },
+ {
+  "broken": "Emergency stop cleared from the screen",
+  "noticed": true,
+  "first_failing_test": "test_estop_needs_button_at_station"
+ },
+ {
+  "broken": "Leak ignored",
+  "noticed": true,
+  "first_failing_test": "test_leak_stops_everything"
+ },
+ {
+  "broken": "Valve stays open during a leak",
+  "noticed": true,
+  "first_failing_test": "test_leak_stops_everything"
+ },
+ {
+  "broken": "High-high float ignored",
+  "noticed": true,
+  "first_failing_test": "test_high_high_float_stops_manual_pumping"
+ },
+ {
+  "broken": "Low source tank ignored",
+  "noticed": true,
+  "first_failing_test": "test_source_low_stops_pumps_then_restarts"
+ },
+ {
+  "broken": "Pumps restart as soon as the source float lifts",
+  "noticed": true,
+  "first_failing_test": "test_source_low_stops_pumps_then_restarts"
+ },
+ {
+  "broken": "Pump without flow keeps running",
+  "noticed": true,
+  "first_failing_test": "test_failed_pump_is_replaced_and_needs_acknowledge"
+ },
+ {
+  "broken": "Standby pump does not take over",
+  "noticed": true,
+  "first_failing_test": "test_failed_pump_is_replaced_and_needs_acknowledge"
+ },
+ {
+  "broken": "Broken sensor wire ignored",
+  "noticed": true,
+  "first_failing_test": "test_broken_sensor_wire_stops_auto"
+ },
+ {
+  "broken": "Frozen sensor ignored",
+  "noticed": true,
+  "first_failing_test": "test_frozen_sensor_is_noticed_before_the_tower_empties"
+ },
+ {
+  "broken": "Frozen sensor alarm cleared by acknowledging alone",
+  "noticed": true,
+  "first_failing_test": "test_frozen_sensor_is_noticed_before_the_tower_empties"
+ },
+ {
+  "broken": "Brief signal dropout reaches the level reading",
+  "noticed": true,
+  "first_failing_test": "test_brief_signal_dropout_does_not_move_the_reading"
+ },
+ {
+  "broken": "Out-of-order setpoints accepted",
+  "noticed": true,
+  "first_failing_test": "test_bad_setpoints_are_ignored"
+ },
+ {
+  "broken": "Lead pump never alternates",
+  "noticed": true,
+  "first_failing_test": "test_lead_pump_alternates_when_one_pump_is_enough"
+ },
+ {
+  "broken": "No rest between pump starts",
+  "noticed": true,
+  "first_failing_test": "test_pump_rests_between_starts"
+ },
+ {
+  "broken": "Starts in Auto after power loss",
+  "noticed": true,
+  "first_failing_test": "test_powers_up_off"
+ }
+]

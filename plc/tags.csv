@@ -1,0 +1,29 @@
+address,name,type,access,default,min,max,units,description
+25000,LEVEL_PCT10,INT,R,0,,,0.1 %,Tower tank level (805 = 80.5 %)
+25001,LEVEL_MV,INT,R,0,,,mV,Level signal at the PLC input before scaling
+25002,PUMP1_STATE,INT,R,0,,,,0 stopped / 1 running / 2 faulted
+25003,PUMP2_STATE,INT,R,0,,,,0 stopped / 1 running / 2 faulted
+25004,VALVE_STATE,INT,R,0,,,,0 closed / 1 open
+25005,MODE_STATE,INT,R,0,,,,0 off / 1 manual / 2 auto
+25006,ALARM_ACTIVE,INT,R,0,,,bits,Alarm conditions present now
+25007,ALARM_UNACK,INT,R,0,,,bits,Alarms not yet acknowledged
+25008,INPUT_WORD,INT,R,0,,,bits,Digital inputs as the PLC sees them
+25009,OUTPUT_WORD,INT,R,0,,,bits,Relay outputs
+25010,PUMP1_STARTS,INT,R,0,,,,Pump 1 start count
+25011,PUMP2_STARTS,INT,R,0,,,,Pump 2 start count
+25012,PUMP1_RUN_MIN,INT,R,0,,,min,Pump 1 run time
+25013,PUMP2_RUN_MIN,INT,R,0,,,min,Pump 2 run time
+25014,HEARTBEAT,INT,R,0,,,s,Counts up once a second while the PLC is scanning
+25015,LEAD_PUMP,INT,R,1,,,,Which pump starts first on the next cycle
+25020,MODE_CMD,INT,RW,0,0,2,,0 off / 1 manual / 2 auto
+25021,PUMP1_MAN,INT,RW,0,0,1,,Run pump 1 in manual
+25022,PUMP2_MAN,INT,RW,0,0,1,,Run pump 2 in manual
+25023,VALVE_CMD,INT,RW,0,0,1,,Open the demand valve
+25024,ACK_CMD,INT,RW,0,0,1,,Write 1 to acknowledge alarms; the PLC sets it back to 0
+25025,SP_LOW_ALM,INT,RW,250,1,999,0.1 %,Low level alarm
+25026,SP_LAG_START,INT,RW,350,1,999,0.1 %,Start the second pump
+25027,SP_LEAD_START,INT,RW,500,1,999,0.1 %,Start the first pump
+25028,SP_STOP,INT,RW,800,1,999,0.1 %,Stop both pumps
+25029,SP_HIGH_ALM,INT,RW,900,1,999,0.1 %,High level alarm
+25030,CAL_MV_EMPTY,INT,RW,1893,0,10000,mV,Signal with the tower tank empty
+25031,CAL_MV_FULL,INT,RW,3408,0,10000,mV,Signal with the tower tank at the 100 % mark

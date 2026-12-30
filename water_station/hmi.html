@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water transfer station</title>
+<style>
+:root{color-scheme:light;--page:#e9eaeb;--panel:#f7f7f7;--ink:#191919;--soft:#5c5c5c;--line:#c9cbcd;
+ --steel:#8b9095;--water:#a9bccb;--on:#2f3336;--off:#fff;--series:#257de0;--crit:#b3261e;--warn:#8a5a00;--warnbg:#ffe3a3}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#1d1f21;--panel:#282b2e;--ink:#efefef;--soft:#a9adb1;
+ --line:#44494d;--steel:#80868b;--water:#4d6577;--on:#e8eaec;--off:#1d1f21;--series:#338ced;--crit:#ff8a80;--warn:#ffd27a;--warnbg:#4d3a10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 10px}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;padding:14px 20px;max-width:1400px;margin:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .s{fill:var(--soft);font-size:12px}
+.soft{color:var(--soft)}#link.bad{color:var(--crit);font-weight:600}
+body.stale #mimic{opacity:.35}
+button,input{font:inherit;color:inherit;background:var(--off);border:1px solid var(--steel);border-radius:4px;padding:6px 12px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:2px solid var(--series);outline-offset:1px}
+button[aria-pressed=true]{background:var(--on);color:var(--off);border-color:var(--on)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.row>span:first-child{width:92px}
+ul{list-style:none;margin:0;padding:0}#alarms li{padding:7px 10px;border-left:4px solid var(--steel);margin-bottom:6px;background:var(--off)}
+#alarms .active{border-color:var(--crit)}#alarms .unack{background:var(--warnbg);font-weight:600}
+#events{max-height:230px;overflow:auto;font-size:13px}#events li{padding:3px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+#events time{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sp{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center}.sp input{width:84px;text-align:right}
+#msg{min-height:20px;color:var(--crit)}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--steel);border-radius:4px;padding:5px 8px;font-size:13px;display:none;white-space:nowrap}
+#trendbox{position:relative}table{border-collapse:collapse;font-size:13px}td,th{padding:3px 14px 3px 0;text-align:right}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
+</style>
+</head>
+<body>
+<header><h1>Water transfer station</h1><span id="link">Connecting…</span><span id="simnote" class="soft" hidden>Simulated station, no physical equipment</span></header>
+<main>
+<div>
+<section><h2>Station</h2>
+<svg id="mimic" viewBox="0 0 760 400" role="img" aria-label="Diagram of the source tank, two pumps, tower tank and demand valve">
+ <g fill="none" stroke="var(--steel)" stroke-width="6">
+  <path d="M170 320H230M290 320H345V60H430M170 268H230M290 268H345"/>
+  <path d="M500 190V240M500 280V374H170"/></g>
+ <rect x="30" y="230" width="140" height="150" fill="var(--off)" stroke="var(--steel)" stroke-width="3"/>
+ <rect id="srcW" x="32" width="136" fill="var(--water)"/>
+ <text x="30" y="205">Source tank</text><text x="30" y="222" class="s" id="srcT"></text>
+ <rect x="430" y="40" width="140" height="150" fill="var(--off)" stroke="var(--steel)" stroke-width="3"/>
+ <rect id="towW" x="432" width="136" fill="var(--water)"/>
+ <text x="430" y="28">Tower tank</text>
+ <text x="592" y="122" style="font-size:34px;font-weight:600" id="lvl">–</text><text x="592" y="145" class="s" id="lvlNote">level</text>
+ <g id="p1"><circle cx="260" cy="268" r="21" stroke="var(--steel)" stroke-width="3"/><text x="260" y="273" text-anchor="middle" class="n">1</text></g>
+ <g id="p2"><circle cx="260" cy="320" r="21" stroke="var(--steel)" stroke-width="3"/><text x="260" y="325" text-anchor="middle" class="n">2</text></g>
+ <text x="215" y="237" class="s" id="p1t"></text><text x="215" y="359" class="s" id="p2t"></text>
+ <path id="valve" d="M480 240H520L480 280H520Z" stroke="var(--steel)" stroke-width="3"/>
+ <text x="532" y="257">Demand valve</text><text x="532" y="275" class="s" id="vt"></text>
+</svg></section>
+<section><div class="row" style="justify-content:space-between"><h2 style="margin:0">Tower level, %</h2><div class="row" id="range" style="margin:0"></div></div>
+<div id="trendbox"><svg id="trend" viewBox="0 0 760 270" role="img" aria-label="Tower level over time"></svg><div id="tip"></div></div>
+<details><summary>Show as a table</summary><div id="table"></div></details>
+<a id="csv" href="/history.csv" style="color:inherit">Download all history (CSV)</a></section>
+<section id="simbox" hidden><h2>Simulator: cause a problem</h2><div class="row" id="faults" style="margin:0 0 12px"></div>
+<div class="row" id="speeds" style="margin:0"><span>Speed</span></div></section>
+</div>
+<div>
+<section><div class="row" style="justify-content:space-between"><h2 style="margin:0">Alarms</h2><button id="ack">Acknowledge</button></div><ul id="alarms"></ul></section>
+<section><h2>Control</h2><div class="row" id="mode"><span>Mode</span></div>
+<div class="row" id="man1"><span>Pump 1</span></div><div class="row" id="man2"><span>Pump 2</span></div>
+<div class="row" id="valveC"><span>Demand valve</span></div><div id="msg" role="status"></div></section>
+<section><h2>Level setpoints, %</h2><form id="sp" class="sp"></form></section>
+<section><h2>Events</h2><ul id="events"></ul></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";const embedded=window.parent!==window&&window.parent.demoFetch,call=embedded||window.fetch.bind(window);let S=null,mins=10,rows=[];
+const el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+const sv=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const clock=t=>new Date(t*1000).toLocaleTimeString();
+async function write(name,value){
+ const r=await call("/api/write",{method:"POST",headers:{"X-HMI":"1"},body:JSON.stringify({name,value})}).catch(()=>null);
+ const j=r?await r.json():{error:"The operator screen program has stopped"};$("msg").textContent=j.error||"";await tick();return !j.error}
+function choice(box,name,opts,read){const bs=opts.map(([v,label])=>{const b=el("button",{textContent:label,type:"button"});b.onclick=()=>write(name,v);$(box).append(b);return[v,b]});
+ return()=>{const now=read();bs.forEach(([v,b])=>b.setAttribute("aria-pressed",now===v))}}
+const V=n=>S.values[n],draw=[
+ choice("mode","MODE_CMD",[[0,"Off"],[1,"Manual"],[2,"Auto"]],()=>V("MODE_STATE")),
+ choice("man1","PUMP1_MAN",[[0,"Stop"],[1,"Run"]],()=>V("PUMP1_MAN")),
+ choice("man2","PUMP2_MAN",[[0,"Stop"],[1,"Run"]],()=>V("PUMP2_MAN")),
+ choice("valveC","VALVE_CMD",[[0,"Close"],[1,"Open"]],()=>V("VALVE_CMD")),
+ choice("speeds","SPEED",[[1,"1×"],[5,"5×"],[20,"20×"]],()=>S.sim&&S.sim.SPEED)];
+const FAULTS=[["PUMP1_FAIL","Pump 1 stops moving water"],["PUMP2_FAIL","Pump 2 stops moving water"],["SENSOR_FAIL","Cut level sensor wire"],["SENSOR_STUCK","Freeze level sensor"],["LEAK","Leak into tray"],["SOURCE_EMPTY","Empty the source tank"],["ESTOP","Press emergency stop"]];
+const fb=FAULTS.map(([n,l])=>{const b=el("button",{textContent:l});b.onclick=()=>write(n,S.sim[n]?0:1);$("faults").append(b);return[n,b]});
+const rb=el("button",{textContent:"Push reset button"});rb.onclick=async()=>{await write("RESET_BUTTON",1);setTimeout(()=>write("RESET_BUTTON",0),500)};$("faults").append(rb);
+const SP=[["SP_HIGH_ALM","High alarm"],["SP_STOP","Stop pumps"],["SP_LEAD_START","Start first pump"],["SP_LAG_START","Start second pump"],["SP_LOW_ALM","Low alarm"]],inp={};
+SP.forEach(([n,l])=>{inp[n]=el("input",{id:n,type:"number",min:.1,max:99.9,step:.1});inp[n].oninput=()=>inp[n].dirty=true;$("sp").append(el("label",{htmlFor:n,textContent:l}),inp[n])});
+$("sp").append(el("span"),el("button",{textContent:"Save"}));
+$("sp").onsubmit=async e=>{e.preventDefault();const v=SP.map(([n])=>Math.round(inp[n].value*10));
+ if(v.some((x,i)=>i&&x>=v[i-1])){$("msg").textContent="Setpoints must get smaller from top to bottom.";return}
+ for(let i=0;i<SP.length;i++)if(v[i]!==V(SP[i][0])&&!await write(SP[i][0],v[i]))return;SP.forEach(([n])=>inp[n].dirty=false)};
+$("ack").onclick=()=>write("ACK_CMD",1);
+[[10,"10 min"],[60,"1 h"],[480,"8 h"]].forEach(([m,l])=>{const b=el("button",{textContent:l});b.setAttribute("aria-pressed",m===mins);b.onclick=()=>{mins=m;[...$("range").children].forEach(c=>c.setAttribute("aria-pressed",c===b));hist()};$("range").append(b)});
+function level(id,y,h,f){f=Math.max(0,Math.min(1,f));$(id).setAttribute("y",y+h*(1-f));$(id).setAttribute("height",h*f)}
+function render(){
+ document.body.classList.toggle("stale",!S.online);
+ $("link").className=S.online?"soft":"bad";$("link").textContent=S.online?"PLC connected, "+clock(S.updated):"⚠ No live data: "+S.error+(S.values.HEARTBEAT!=null?". Showing the last values.":"");
+ $("events").replaceChildren(...S.events.map(e=>el("li",{},el("time",{textContent:clock(e[0])}),e[2])));
+ if(V("LEVEL_PCT10")==null)return;
+ const pct=V("LEVEL_PCT10")/10,bad=V("ALARM_ACTIVE")&256;
+ $("lvl").textContent=bad?"– – –":pct.toFixed(1)+" %";$("lvlNote").textContent=bad?"⚠ sensor failed":V("ALARM_ACTIVE")&1024?"⚠ signal stuck, do not trust":"signal "+(V("LEVEL_MV")/1000).toFixed(2)+" V";
+ level("towW",42,146,bad?0:pct/110);
+ $("srcT").textContent=S.sim?(S.sim.SOURCE_ML/1000).toFixed(1)+" L":(V("INPUT_WORD")&1?"enough water":"low");level("srcW",232,146,S.sim?S.sim.SOURCE_ML/18000:(V("INPUT_WORD")&1?.6:.1));
+ [1,2].forEach(n=>{const s=V(`PUMP${n}_STATE`),c=$("p"+n).querySelector("circle"),t=$("p"+n).querySelector("text");
+  c.setAttribute("fill",s===1?"var(--on)":"var(--off)");c.setAttribute("stroke",s===2?"var(--crit)":"var(--steel)");t.style.fill=s===1?"var(--off)":"";
+  $(`p${n}t`).textContent=["Stopped","Running","⚠ No flow"][s]+(V("LEAD_PUMP")===n?", lead":"")});
+ $("valve").setAttribute("fill",V("VALVE_STATE")?"var(--on)":"var(--off)");$("vt").textContent=V("VALVE_STATE")?"Open":"Closed";
+ const a=V("ALARM_ACTIVE"),u=V("ALARM_UNACK"),li=S.alarms.flatMap((n,i)=>{const on=a>>i&1,un=u>>i&1;return on||un?[el("li",{className:(on?"active ":"")+(un?"unack":""),textContent:(on?"⚠ ":"")+n+(on?(un?"":", acknowledged"):", cleared, not acknowledged")})]:[]});
+ $("alarms").replaceChildren(...(li.length?li:[el("li",{className:"soft",textContent:"No alarms"})]));$("ack").disabled=!u&&!(a&1072);
+ draw.forEach(f=>f());document.querySelectorAll("#man1 button,#man2 button").forEach(b=>b.disabled=V("MODE_STATE")!==1);
+ SP.forEach(([n])=>{if(!inp[n].dirty&&document.activeElement!==inp[n])inp[n].value=(V(n)/10).toFixed(1)});
+ $("simbox").hidden=$("simnote").hidden=!S.sim;if(S.sim)fb.forEach(([n,b])=>b.setAttribute("aria-pressed",!!S.sim[n]));
+}
+const X0=40,X1=640,Y=v=>200-v*1.75;let xOf;
+function trend(){const s=$("trend");s.replaceChildren();const now=Date.now()/1000,from=now-mins*60;xOf=t=>X0+(t-from)/(mins*60)*(X1-X0);
+ [0,25,50,75,100].forEach(v=>s.append(sv("line",{x1:X0,x2:X1,y1:Y(v),y2:Y(v),stroke:"var(--line)"}),sv("text",{x:X0-8,y:Y(v)+4,"text-anchor":"end",class:"s"},v)));
+ if(S&&V("SP_STOP")!=null)[["SP_STOP","stop"],["SP_LEAD_START","first pump"],["SP_LAG_START","second pump"]].forEach(([n,l])=>{const y=Y(V(n)/10);s.append(sv("line",{x1:X0,x2:X1,y1:y,y2:y,stroke:"var(--steel)","stroke-dasharray":"4 4"}),sv("text",{x:X1+8,y:y+4,class:"s"},l+" "+V(n)/10))});
+ let d="",p=0;const gap=Math.max(5,mins*60/900*3);rows.forEach(r=>{if(r[1]==null)return;d+=(r[0]-p>gap?"M":"L")+xOf(r[0]).toFixed(1)+" "+Y(r[1]).toFixed(1);p=r[0]});
+ if(d)s.append(sv("path",{d,fill:"none",stroke:"var(--series)","stroke-width":2,"stroke-linejoin":"round"}));
+ [["Pump 1",2],["Pump 2",3]].forEach(([l,c],i)=>{const y=218+i*14;s.append(sv("text",{x:X1+8,y:y+8,class:"s"},l+" running"));let a=null;rows.forEach((r,j)=>{const on=r[c]&&!(a!=null&&r[0]-rows[j-1][0]>gap);if(on&&a==null)a=r[0];if(a!=null&&(!on||j===rows.length-1)){const e=on?r[0]:rows[Math.max(0,j-1)][0];s.append(sv("rect",{x:xOf(a),y,width:Math.max(1,xOf(e)-xOf(a)),height:8,fill:"var(--steel)"}));a=null}})});
+ [0,.5,1].forEach(f=>s.append(sv("text",{x:X0+f*(X1-X0),y:263,class:"s","text-anchor":f?f<1?"middle":"end":"start"},clock(from+f*mins*60))));
+ s.append(sv("line",{id:"cross",y1:25,y2:246,stroke:"var(--ink)",visibility:"hidden"}));
+ const step=Math.max(1,Math.ceil(rows.length/20));$("table").replaceChildren(el("table",{},el("tr",{},...["Time","Level %","Pump 1","Pump 2"].map(h=>el("th",{textContent:h}))),...rows.filter((_,i)=>i%step===0).map(r=>el("tr",{},...[clock(r[0]),r[1]==null?"no signal":r[1].toFixed(1),r[2]?"on":"off",r[3]?"on":"off"].map(c=>el("td",{textContent:c}))))));
+}
+$("trend").onpointermove=e=>{if(!rows.length||!xOf)return;const b=$("trend").getBoundingClientRect(),x=(e.clientX-b.left)/b.width*760;
+ const r=rows.reduce((m,q)=>Math.abs(xOf(q[0])-x)<Math.abs(xOf(m[0])-x)?q:m),c=$("cross"),px=xOf(r[0]);c.setAttribute("x1",px);c.setAttribute("x2",px);c.setAttribute("visibility","visible");
+ const t=$("tip");t.style.display="block";t.textContent=`${clock(r[0])}  ${r[1]==null?"no signal":r[1].toFixed(1)+" %"}, pump 1 ${r[2]?"on":"off"}, pump 2 ${r[3]?"on":"off"}`;t.style.left=Math.min(px/760*b.width+10,b.width-t.offsetWidth)+"px";t.style.top="4px"};
+$("trend").onpointerleave=()=>{$("tip").style.display="none";$("cross")?.setAttribute("visibility","hidden")};
+async function hist(){try{rows=await(await call("/api/history?"+mins)).json();if($("tip").style.display!=="block")trend()}catch{}}
+async function tick(){try{S=await(await call("/api/state")).json();render()}catch{document.body.classList.add("stale");$("link").className="bad";$("link").textContent="⚠ The operator screen program has stopped"}}
+$("csv").hidden=!!embedded;tick().then(hist);setInterval(tick,1000);setInterval(hist,3000);
+</script>
+</body>
+</html>

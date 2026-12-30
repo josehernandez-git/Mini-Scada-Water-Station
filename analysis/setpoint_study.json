@@ -1,0 +1,74 @@
+[
+ {
+  "first_pump_starts_at_pct": 40.0,
+  "starts_per_hour": [
+   14.58,
+   12.33,
+   16.84
+  ],
+  "lowest_level_pct": [
+   29.64,
+   29.62,
+   29.67
+  ],
+  "reserve_minutes_at_lowest": [
+   0.72,
+   0.72,
+   0.72
+  ]
+ },
+ {
+  "first_pump_starts_at_pct": 50.0,
+  "starts_per_hour": [
+   17.67,
+   14.46,
+   20.88
+  ],
+  "lowest_level_pct": [
+   39.63,
+   39.62,
+   39.64
+  ],
+  "reserve_minutes_at_lowest": [
+   0.97,
+   0.97,
+   0.97
+  ]
+ },
+ {
+  "first_pump_starts_at_pct": 60.0,
+  "starts_per_hour": [
+   20.5,
+   16.69,
+   24.31
+  ],
+  "lowest_level_pct": [
+   49.6,
+   49.58,
+   49.62
+  ],
+  "reserve_minutes_at_lowest": [
+   1.21,
+   1.21,
+   1.21
+  ]
+ },
+ {
+  "first_pump_starts_at_pct": 70.0,
+  "starts_per_hour": [
+   27.42,
+   22.54,
+   32.3
+  ],
+  "lowest_level_pct": [
+   59.57,
+   59.55,
+   59.58
+  ],
+  "reserve_minutes_at_lowest": [
+   1.45,
+   1.45,
+   1.45
+  ]
+ }
+]
